@@ -1,171 +1,53 @@
-import { useState } from "react";
-import TaskForm from "./components/TaskForm";
-import TaskList from "./components/TaskList";
-import HabitTracker from "./components/HabitTracker";
-import type { Task, Habit } from "./types";
+import type { Habit } from "../types";
 
-function App() {
+interface HabitTrackerProps {
+  habits: Habit[];
+  onMarkDone: (id: string) => void;
+}
 
-  const [tasks, setTasks] = useState<Task[]>([
-    {
-      id: "1",
-      title: "Learn React",
-      completed: false,
-      priority: "high",
-      category: "Study",
-    },
-    {
-      id: "2",
-      title: "Practice TypeScript",
-      completed: true,
-      priority: "medium",
-      category: "Coding",
-    },
-  ]);
-
-
-  const [habits, setHabits] = useState<Habit[]>([
-    {
-      id: "1",
-      title: "Exercise",
-      streak: 3,
-      completedToday: false,
-    },
-  ]);
-
-
-  const [filter, setFilter] = useState<
-    "all" | "active" | "completed"
-  >("all");
-
-
-
-  const addTask = (task: Task) => {
-    setTasks((prev) => [
-      ...prev,
-      task
-    ]);
-  };
-
-
-
-  const toggleTask = (id: string) => {
-
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              completed: !task.completed,
-            }
-          : task
-      )
-    );
-
-  };
-
-
-
-  const deleteTask = (id: string) => {
-
-    setTasks((prev) =>
-      prev.filter((task) => task.id !== id)
-    );
-
-  };
-
-
-
-  const filteredTasks = tasks.filter((task) => {
-
-    if (filter === "active") {
-      return !task.completed;
-    }
-
-    if (filter === "completed") {
-      return task.completed;
-    }
-
-    return true;
-
-  });
-
-
-
-  const markHabitDone = (id: string) => {
-
-    setHabits((prev) =>
-      prev.map((habit) =>
-        habit.id === id
-          ? {
-              ...habit,
-              streak: habit.streak + 1,
-              completedToday: true,
-            }
-          : habit
-      )
-    );
-
-  };
-
-
-
+function HabitTracker({
+  habits,
+  onMarkDone,
+}: HabitTrackerProps) {
   return (
     <div>
+      <h2>Habits</h2>
 
-      <h1>
-        Task & Habit Tracker
-      </h1>
+      {habits.length === 0 ? (
+        <p>No habits found</p>
+      ) : (
+        habits.map((habit) => (
+          <div key={habit.id}>
 
+            <h3>
+              {habit.title}
+            </h3>
 
-      <TaskForm
-        onAddTask={addTask}
-      />
+            <p>
+              Streak: {habit.streak}
+            </p>
 
-
-
-      <div>
-
-        <button
-          onClick={() => setFilter("all")}
-        >
-          All
-        </button>
-
-
-        <button
-          onClick={() => setFilter("active")}
-        >
-          Active
-        </button>
+            <p>
+              Status:{" "}
+              {habit.completedToday
+                ? "Done Today ✅"
+                : "Not completed"}
+            </p>
 
 
-        <button
-          onClick={() => setFilter("completed")}
-        >
-          Completed
-        </button>
+            <button
+              onClick={() => onMarkDone(habit.id)}
+              disabled={habit.completedToday}
+            >
+              Mark Done Today
+            </button>
 
-      </div>
-
-
-
-      <TaskList
-        tasks={filteredTasks}
-        onToggle={toggleTask}
-        onDelete={deleteTask}
-      />
-
-
-
-      <HabitTracker
-        habits={habits}
-        onMarkDone={markHabitDone}
-      />
-
+          </div>
+        ))
+      )}
 
     </div>
   );
 }
 
-export default App;
+export default HabitTracker;
